@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إلى ثموتي 🐝💛</title>
+    <style>
+        /* إعدادات الألوان - نسخة زاهية */
+        :root {
+            --sky: #a2d2ff;
+            --honey-gold: #FFC300;
+            --honey-light: #FFD60A;
+            --turquoise-soft: #72efdd;
+            --white: #ffffff;
+            --text: #4a4e69;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+        body {
+            background-color: var(--sky);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* غيوم بيكسل محسنة */
+        .pixel-clouds {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .cloud {
+            position: absolute;
+            background: #fff;
+            width: 50px;
+            height: 20px;
+            box-shadow: 10px 10px 0 #fff, -10px 10px 0 #fff, 0 20px 0 #fff, 10px 20px 0 #fff, 20px 10px 0 #fff;
+            opacity: 0.8;
+            animation: move linear infinite;
+        }
+
+        @keyframes move {
+            from { transform: translateX(-150px); }
+            to { transform: translateX(110vw); }
+        }
+
+        /* شبكة الخلية - ضبط الأبعاد للموبايل */
+        .honeycomb {
+            display: grid;
+            grid-template-columns: repeat(4, 75px);
+            grid-auto-rows: 65px;
+            gap: 10px;
+            z-index: 10;
+            perspective: 1000px;
+            padding-top: 30px;
+        }
+
+        .hexagon {
+            width: 80px;
+            height: 90px;
+            background: var(--honey-gold);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .hexagon:nth-child(even) { transform: translateY(35px); }
+
+        .hexagon.active {
+            background: var(--turquoise-soft) !important;
+            transform: scale(0.9) rotateY(180deg);
+        }
+
+        .hexagon span { font-size: 24px; transition: 0.3s; }
+
+        /* نافذة الرسائل */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(4px);
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            width: 85%;
+            max-width: 400px;
+            text-align: center;
+            border: 5px solid var(--honey-gold);
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .card p { font-size: 18px; color: var(--text); line-height: 1.6; margin-bottom: 20px; font-weight: bold; }
+
+        .btn {
+            background: var(--honey-gold);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* الحقوق */
+        .rights {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            font-size: 10px;
+            color: rgba(0,0,0,0.4);
+            z-index: 50;
+            text-align: left;
+            direction: rtl;
+        }
+
+        #emoji-rain {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 90;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pixel-clouds" id="clouds"></div>
+
+    <div class="honeycomb" id="grid"></div>
+
+    <div class="overlay" id="overlay">
+        <div class="card">
+            <p id="msg-text"></p>
+            <button class="btn" onclick="closeMsg()">استمري يا عمري 💛</button>
+        </div>
+    </div>
+
+    <canvas id="emoji-rain"></canvas>
+
+    <div class="rights">
+        (الطراز 36 )<br>
+        من حسام إلى فاطمة.. كل عام وأنتِ بخير.. المحاولة 36 نجحت!
+    </div>
+
+    <script>
+        const messages = [
+            "تذكرين عركتنا بالنت؟ 'حسام الطفل الخايس💋' كانت أجمل كلمة بدأت قصة حبنا.",
+            "دخلتي قلبي وجوي بدون مقدمات.. تقبلتيني مثل ما أنا، وكنتي دايماً مثيرة بعيني.",
+            "هواشنا كان يقربنا.. حبيت فيكِ طيبة قلبك وأخلاقك العالية في تعاملك معي.",
+            "سندتيني واحتويتيني في أصعب أوقاتي.. حنانك هو اللي خلاني أتمسك فيكِ أكثر.",
+            "تحبيني لأني طيب ومثير؟ وأنا أحبك لأنك 'ثموتي' اللي ما تكررها الدنيا.",
+            "مستحيل أنسى 'انطيني طيزك😭😭'.. ضحكتيني من كل قلبي يا مجنونة!",
+            "لما تخيلتك تبتسمين وابتسمت للخيال.. عرفت وقتها إنك ملكتي كل تفكيري.",
+            "إيموجي '🙂' منك يخليني أعشقك زيادة.. كل تفاصيلك عندي لها معنى كبير.",
+            "كل شيء منك عظيم.. الله يجازيكِ عني كل خير يا أغلى ما أملك.",
+            "آسف على كل لحظة صعبة مرينا فيها وكنتي تكتمين بقلبك.. إنتي بطلة.",
+            "أخاف أفقد حنانك.. فرطت كثير وأتمنى تسامحيني يا ربي ويا حبيبتي.",
+            "أشوف مستقبلي معك.. بداية جديدة وسعيدة تجمعنا للأبد إن شاء الله.",
+            "زوجتي؟ إي نعم.. إنتي مو بس حبيبتي، إنتي شريكة عمري الجاية.",
+            "إنتي تفهميني من نظرة.. وجودك بحياتي هو الأمان اللي كنت أدور عليه.",
+            "يا أمي وأمني وأماني.. الله يحفظك لي ويحتويكِ مثل ما احتويتيني.",
+            "كل عام وأنتي بخير يا فاطمة.. أحبك لآخر نفس.. 💋🐝🍓🥥"
+        ];
+
+        let opened = 0;
+        const grid = document.getElementById('grid');
+        const overlay = document.getElementById('overlay');
+        const msgText = document.getElementById('msg-text');
+
+        // إنشاء السحب
+        const cloudContainer = document.getElementById('clouds');
+        for(let i=0; i<6; i++) {
+            let c = document.createElement('div');
+            c.className = 'cloud';
+            c.style.top = Math.random() * 80 + '%';
+            c.style.left = '-' + (Math.random() * 200 + 100) + 'px';
+            c.style.animationDuration = (Math.random() * 20 + 20) + 's';
+            c.style.animationDelay = (i * 5) + 's';
+            cloudContainer.appendChild(c);
+        }
+
+        // إنشاء الخلية
+        messages.forEach((m, i) => {
+            let hex = document.createElement('div');
+            hex.className = 'hexagon';
+            hex.innerHTML = '<span>🛑</span>';
+            hex.onclick = () => openMsg(i, hex);
+            grid.appendChild(hex);
+        });
+
+        function openMsg(i, el) {
+            playSnd(400, 0.1);
+            if(!el.classList.contains('active')) {
+                el.classList.add('active');
+                el.innerHTML = '<span>💛</span>';
+                opened++;
+            }
+            msgText.innerText = messages[i];
+            overlay.style.display = 'flex';
+        }
+
+        function closeMsg() {
+            overlay.style.display = 'none';
+            if(opened === 16) startRain();
+        }
+
+        function playSnd(f, d) {
+            let a = new (window.AudioContext || window.webkitAudioContext)();
+            let o = a.createOscillator();
+            let g = a.createGain();
+            o.frequency.value = f;
+            g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d);
+            o.connect(g); g.connect(a.destination);
+            o.start(); o.stop(a.currentTime + d);
+        }
+
+        // مطر الإيموجي
+        function startRain() {
+            const canvas = document.getElementById('emoji-rain');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let parts = [];
+            const emojis = ['💋', '🐝', '🍓', '🥥'];
+            for(let i=0; i<100; i++) {
+                parts.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    s: Math.random() * 20 + 20,
+                    v: Math.random() * 3 + 2,
+                    e: emojis[Math.floor(Math.random()*emojis.length)]
+                });
+            }
+            function draw() {
+                ctx.clearRect(0,0,canvas.width, canvas.height);
+                parts.forEach(p => {
+                    ctx.font = p.s + 'px Arial';
+                    ctx.fillText(p.e, p.x, p.y);
+                    p.y += p.v;
+                    if(p.y > canvas.height) p.y = -50;
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+            playSnd(600, 0.5);
+        }
+    </script>
+</body>
+</html>
